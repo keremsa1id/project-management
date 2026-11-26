@@ -2,7 +2,7 @@
 // Data stays in localStorage; this only caches the app files.
 // The file list is read from index.html when the worker installs, so adding, renaming or removing a script or
 // stylesheet there is enough: there is no second list to keep in sync. Bump CACHE only to force a clean cache.
-const CACHE = 'project-tracker-v8';
+const CACHE = 'project-tracker-v9';
 const EXTRA = ['./', 'index.html', 'logo.svg?v=3', 'icon-512.png?v=3'];   // files that index.html does not name (loaded from scripts or the manifest)
 
 async function appFiles() {

@@ -16,6 +16,16 @@ const mk = (t, done, x = {}) => ({id: typeof x.id === 'string' && x.id ? x.id : 
   urls: arr0(x.urls, u => ({url: String(u.url || ''), label: String(u.label || '')})).filter(u => safeUrl(u.url))});
 const normSprints = v => arr0(v, s => ({id: String(s.id || uid()), name: String(s.name || 'Sprint'), start: String(s.start || ''), end: String(s.end || ''), goal: String(s.goal || ''),
   state: ['planned', 'active', 'closed'].includes(s.state) ? s.state : 'planned'}));
+// Project key (Jira style): made once when the project is created and stored in p.key, so renaming the project never changes task keys.
+const cleanKey = k => String(k || '').toLocaleUpperCase('en').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 10);
+const keyBase = name => ([...String(name || '')].filter(c => /\p{L}/u.test(c)).slice(0, 3).join('') || 'PRJ').toLocaleUpperCase('en');
+// A key that no other project uses: FIN, then FIN2, FIN3 ... `seed` is a name or an old key; `skip` is the project being keyed
+const newKey = (seed, skip) => {
+  const used = new Set((typeof db !== 'undefined' && db && db.projects ? db.projects : []).filter(x => x !== skip && x.key).map(x => x.key));
+  const base = keyBase(seed); let k = base, n = 2;
+  while (used.has(k)) k = base + n++;
+  return k;
+};
 function fromTemplate(tpl, name) {
   const nm = name || tpl.name;
   return {id: uid(), name: nm, key: newKey(nm), phases: tpl.data.map(([pn, subs]) => ({
